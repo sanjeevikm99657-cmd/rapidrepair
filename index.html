@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0596: Rapid Repair — Arcade</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="arcade-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="badge">G0596</span>
+        <h1>RAPID REPAIR</h1>
+      </div>
+      <div class="controls-bar">
+        <button id="btn-mute" class="icon-btn" title="Toggle Sound (M)">SFX: ON</button>
+        <button id="btn-pause" class="icon-btn" title="Pause / Resume (P)">PAUSE</button>
+        <button id="btn-restart" class="icon-btn danger" title="Restart Level (R)">RESTART</button>
+      </div>
+    </header>
+
+    <!-- HUD Strip -->
+    <section class="hud" aria-label="Game HUD">
+      <div class="hud-card">
+        <span class="hud-label">LEVEL</span>
+        <span id="hud-level" class="hud-value">1 / 4</span>
+        <span id="hud-level-name" class="hud-sub">Training Core</span>
+      </div>
+
+      <div class="hud-card wide">
+        <div class="bar-header">
+          <span class="hud-label">MACHINE INTEGRITY</span>
+          <span id="hud-integrity-pct" class="hud-value">35%</span>
+        </div>
+        <div class="progress-track">
+          <div id="hud-integrity-bar" class="progress-fill integrity"></div>
+        </div>
+      </div>
+
+      <div class="hud-card">
+        <span class="hud-label">PLAYER HP</span>
+        <div id="hud-hearts" class="hearts">♥♥♥</div>
+      </div>
+
+      <div class="hud-card">
+        <span class="hud-label">TIMER</span>
+        <span id="hud-timer" class="hud-value">∞</span>
+      </div>
+
+      <div class="hud-card">
+        <span class="hud-label">SCORE</span>
+        <span id="hud-score" class="hud-value">0</span>
+        <span id="hud-combo" class="hud-sub">x1.0</span>
+      </div>
+    </section>
+
+    <!-- Single-Screen Canvas Stage -->
+    <main class="stage-wrap">
+      <canvas id="game-canvas" width="960" height="580"></canvas>
+
+      <!-- Overlay for Start / Level Intro / Pause / Win / Lose -->
+      <div id="overlay" class="overlay visible">
+        <div class="overlay-card">
+          <div id="overlay-kicker" class="overlay-kicker">ARCADE G0596</div>
+          <h2 id="overlay-title">RAPID REPAIR</h2>
+          <p id="overlay-desc">
+            Keep the central reactor core repaired to <strong>100%</strong> while hostile drones and projectiles attack!
+          </p>
+
+          <div id="overlay-stats" class="overlay-stats hidden"></div>
+
+          <div id="level-select" class="level-select">
+            <button class="lvl-pill active" data-level="1">1. Training</button>
+            <button class="lvl-pill" data-level="2">2. Blockers</button>
+            <button class="lvl-pill" data-level="3">3. Crossfire</button>
+            <button class="lvl-pill" data-level="4">4. Reactor Surge</button>
+          </div>
+
+          <div class="overlay-actions">
+            <button id="btn-primary" class="primary-btn">START MISSION</button>
+            <button id="btn-secondary" class="secondary-btn hidden">RESTART LEVEL</button>
+          </div>
+
+          <div class="controls-legend">
+            <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</span>
+            <span><kbd>SPACE</kbd> / <kbd>E</kbd> (Hold near core) Rapid Repair</span>
+            <span><kbd>SHIFT</kbd> Dash</span>
+            <span><kbd>R</kbd> Restart</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="bottom-tip" id="bottom-tip">
+      Move inside the glowing green Repair Ring around the central machine and hold SPACE or click/hold to repair!
+    </footer>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
