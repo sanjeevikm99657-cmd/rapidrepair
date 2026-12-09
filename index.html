@@ -3,104 +3,119 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>G0596: Rapid Repair — Arcade</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <title>Rapid Repair — Futuristic Industrial Arena</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="arcade-shell">
-    <header class="top-bar">
-      <div class="brand">
-        <span class="badge">G0596</span>
-        <h1>RAPID REPAIR</h1>
+  <div class="game-shell">
+    <!-- Top HUD: Status, Machine Health, Repair Progress, Level Controls -->
+    <header class="hud-bar" aria-label="Game Status Interface">
+      <div class="hud-brand">
+        <div class="brand-badge">RR-04</div>
+        <div class="brand-text">
+          <h1>RAPID REPAIR</h1>
+          <span id="levelLabel" class="level-subtitle">LEVEL 1 / 4 · COOLING CORE</span>
+        </div>
       </div>
-      <div class="controls-bar">
-        <button id="btn-mute" class="icon-btn" title="Toggle Sound (M)">SFX: ON</button>
-        <button id="btn-pause" class="icon-btn" title="Pause / Resume (P)">PAUSE</button>
-        <button id="btn-restart" class="icon-btn danger" title="Restart Level (R)">RESTART</button>
+
+      <div class="hud-meters">
+        <!-- Machine Health Display -->
+        <div class="meter-card" id="machineHealthCard">
+          <div class="meter-header">
+            <span class="meter-title">MACHINE INTEGRITY</span>
+            <span id="machineStatusBadge" class="status-badge status-warn">DAMAGED</span>
+            <span id="machineHealthText" class="meter-value">72 / 100</span>
+          </div>
+          <div class="meter-track">
+            <div id="machineHealthBar" class="meter-fill health-fill" style="width: 72%"></div>
+          </div>
+        </div>
+
+        <!-- Repair Progress Bar -->
+        <div class="meter-card" id="repairProgressCard">
+          <div class="meter-header">
+            <span class="meter-title">REPAIR PROGRESS</span>
+            <span id="repairStateText" class="status-badge status-idle">STANDBY</span>
+            <span id="repairProgressText" class="meter-value">0%</span>
+          </div>
+          <div class="meter-track">
+            <div id="repairProgressBar" class="meter-fill repair-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Technician Suit Integrity -->
+        <div class="meter-card meter-compact" id="playerHealthCard">
+          <div class="meter-header">
+            <span class="meter-title">SUIT SHIELD</span>
+            <span id="playerHealthText" class="meter-value">100%</span>
+          </div>
+          <div class="meter-track">
+            <div id="playerHealthBar" class="meter-fill shield-fill" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <div class="level-pills" role="group" aria-label="Select Level">
+          <button class="level-btn active" data-level="1" title="Level 1: Cooling Core">L1</button>
+          <button class="level-btn" data-level="2" title="Level 2: Turbine Array">L2</button>
+          <button class="level-btn" data-level="3" title="Level 3: Plasma Conduit">L3</button>
+          <button class="level-btn" data-level="4" title="Level 4: Mainframe Reactor">L4</button>
+        </div>
+        <button id="menuBtn" class="action-btn" title="Open main menu">MENU</button>
+        <button id="pauseBtn" class="action-btn" title="Pause / Resume (P)">PAUSE</button>
+        <button id="resetBtn" class="action-btn action-warn" title="Reset Level (R)">RESET</button>
       </div>
     </header>
 
-    <!-- HUD Strip -->
-    <section class="hud" aria-label="Game HUD">
-      <div class="hud-card">
-        <span class="hud-label">LEVEL</span>
-        <span id="hud-level" class="hud-value">1 / 4</span>
-        <span id="hud-level-name" class="hud-sub">Training Core</span>
-      </div>
+    <!-- Main Single-Screen Arena Canvas Container -->
+    <main class="arena-stage">
+      <div class="canvas-frame">
+        <canvas id="gameCanvas" width="1120" height="640" aria-label="Rapid Repair 2D Game Arena"></canvas>
 
-      <div class="hud-card wide">
-        <div class="bar-header">
-          <span class="hud-label">MACHINE INTEGRITY</span>
-          <span id="hud-integrity-pct" class="hud-value">35%</span>
-        </div>
-        <div class="progress-track">
-          <div id="hud-integrity-bar" class="progress-fill integrity"></div>
-        </div>
-      </div>
-
-      <div class="hud-card">
-        <span class="hud-label">PLAYER HP</span>
-        <div id="hud-hearts" class="hearts">♥♥♥</div>
-      </div>
-
-      <div class="hud-card">
-        <span class="hud-label">TIMER</span>
-        <span id="hud-timer" class="hud-value">∞</span>
-      </div>
-
-      <div class="hud-card">
-        <span class="hud-label">SCORE</span>
-        <span id="hud-score" class="hud-value">0</span>
-        <span id="hud-combo" class="hud-sub">x1.0</span>
-      </div>
-    </section>
-
-    <!-- Single-Screen Canvas Stage -->
-    <main class="stage-wrap">
-      <canvas id="game-canvas" width="960" height="580"></canvas>
-
-      <!-- Overlay for Start / Level Intro / Pause / Win / Lose -->
-      <div id="overlay" class="overlay visible">
-        <div class="overlay-card">
-          <div id="overlay-kicker" class="overlay-kicker">ARCADE G0596</div>
-          <h2 id="overlay-title">RAPID REPAIR</h2>
-          <p id="overlay-desc">
-            Keep the central reactor core repaired to <strong>100%</strong> while hostile drones and projectiles attack!
-          </p>
-
-          <div id="overlay-stats" class="overlay-stats hidden"></div>
-
-          <div id="level-select" class="level-select">
-            <button class="lvl-pill active" data-level="1">1. Training</button>
-            <button class="lvl-pill" data-level="2">2. Blockers</button>
-            <button class="lvl-pill" data-level="3">3. Crossfire</button>
-            <button class="lvl-pill" data-level="4">4. Reactor Surge</button>
+        <!-- Live Objective Display -->
+        <aside id="objectivePanel" class="objective-panel" aria-label="Level Objectives">
+          <div class="objective-header">
+            <span class="objective-title">OBJECTIVES</span>
+            <span id="objectiveBadge" class="objective-badge">UNLIMITED TIME</span>
           </div>
+          <ul id="objectiveList" class="objective-list"></ul>
+        </aside>
 
-          <div class="overlay-actions">
-            <button id="btn-primary" class="primary-btn">START MISSION</button>
-            <button id="btn-secondary" class="secondary-btn hidden">RESTART LEVEL</button>
-          </div>
-
-          <div class="controls-legend">
-            <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</span>
-            <span><kbd>SPACE</kbd> / <kbd>E</kbd> (Hold near core) Rapid Repair</span>
-            <span><kbd>SHIFT</kbd> Dash</span>
-            <span><kbd>R</kbd> Restart</span>
+        <!-- State Overlay (Level Intro / Pause / Level Complete / Mission Failed) -->
+        <div id="stateOverlay" class="state-overlay hidden" role="dialog" aria-modal="false">
+          <div class="overlay-card">
+            <div id="overlayTag" class="overlay-tag">SYSTEM PAUSED</div>
+            <h2 id="overlayTitle">OPERATION ON HOLD</h2>
+            <p id="overlayMessage">Press P or click Resume to continue core restoration.</p>
+            <div id="overlayDetails" class="overlay-details hidden"></div>
+            <div class="overlay-buttons">
+              <button id="overlayPrimaryBtn" class="overlay-btn primary">RESUME</button>
+              <button id="overlaySecondaryBtn" class="overlay-btn">RESTART LEVEL</button>
+            </div>
           </div>
         </div>
       </div>
     </main>
 
-    <footer class="bottom-tip" id="bottom-tip">
-      Move inside the glowing green Repair Ring around the central machine and hold SPACE or click/hold to repair!
+    <!-- Bottom Game Instructions & Legend -->
+    <footer class="instructions-bar" aria-label="Game Instructions">
+      <div class="controls-list">
+        <span class="control-item"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Arrows</kbd> Move</span>
+        <span class="control-item"><kbd>E</kbd> / <kbd>SPACE</kbd> Interact &amp; Repair</span>
+        <span class="control-item"><kbd>Click</kbd> / <kbd>F</kbd> Fire Blaster</span>
+        <span class="control-item"><kbd>SHIFT</kbd> Thruster Dash</span>
+        <span class="control-item"><kbd>1</kbd>-<kbd>4</kbd> Switch Level</span>
+        <span class="control-item"><kbd>P</kbd> Pause</span>
+        <span class="control-item"><kbd>R</kbd> Reset</span>
+      </div>
+      <div class="mission-note">
+        <span class="dot-indicator"></span>
+        <span>Move into the cyan perimeter ring around the central machine and hold <strong>E</strong> (or <strong>SPACE</strong>) to repair while evading rogue bots.</span>
+      </div>
     </footer>
   </div>
 
-  <script src="js/audio.js"></script>
-  <script src="js/levels.js"></script>
-  <script src="js/entities.js"></script>
-  <script src="js/game.js"></script>
-  <script src="js/main.js"></script>
+  <script defer src="game.js"></script>
 </body>
 </html>
